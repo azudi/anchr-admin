@@ -187,9 +187,9 @@ export default function TransactionDetailPage() {
           color="red"
           radius="md"
           icon={<AlertCircle size={16} />}
-          title="Unable to load transaction"
+          title="Unable to load Blog"
         >
-          We could not retrieve this transaction. Please try refreshing.
+          We could not retrieve this Blog. Please try refreshing.
         </Alert>
       ) : null}
     </Stack>

@@ -13,7 +13,8 @@ const navLinks = [
   // { label: "Users", href: "/dashboard/users", icon: Users },
   { label: "Blogs", href: "/dashboard/transactions", icon: CreditCard },
   // { label: "Networks", href: "/dashboard/networks", icon: RadioTower },
-  // { label: "Products", href: "/dashboard/products", icon: Package }
+  // { label: "Products", href: "/dashboard/products", icon: Package },
+    { label: "Waitlist", href: "/dashboard/waitlist", icon: Package }
 ];
 
 interface AdminAppShellProps {

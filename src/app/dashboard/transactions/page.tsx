@@ -29,8 +29,8 @@ import { Filter, RefreshCcw } from "lucide-react";
 const PAGE_SIZE = 20;
 
 const statusOptions: { label: string; value: string }[] = [
-  { label: "Active", value: "active" },
-  { label: "In-Active", value: "in-active" },
+  { label: "Yes", value: "true" },
+  // { label: "No", value: "false" },
 ];
 
 const typeOptions: { label: string; value: TransactionType }[] = [
@@ -57,6 +57,7 @@ export default function TransactionsPage() {
   const [page, setPage] = useState(1);
   const [filters, setFilters] = useState<FiltersState>({});
   const [draftFilters, setDraftFilters] = useState<FiltersState>({});
+  const [status, setStatus] = useState<any>("");
   const [userFilter, setUserFilter] = useState<string | undefined>(undefined);
   const searchParams = useSearchParams();
   const searchParamsKey = searchParams.toString();
@@ -88,11 +89,11 @@ export default function TransactionsPage() {
     return {
       ...pagination,
       ...filterParams,
-      includeInactive: draftFilters?.status && (draftFilters?.status == "active" ? "false" : "true")
+      includeInactive: status
     };
-  }, [page, filters, userFilter, draftFilters]);
+  }, [page, filters, userFilter, draftFilters, status]);
 
-  const { data, isLoading, isFetching } = useQuery<PaginatedTransactionsResponse>({
+  const { data, isLoading, isFetching, refetch } = useQuery<PaginatedTransactionsResponse>({
     queryKey: ["blogs", params],
     queryFn: async () => {
       const response =
@@ -196,8 +197,7 @@ export default function TransactionsPage() {
 
       <div className="flex justify-end my-4">
         <Button
-          leftSection={<Filter size={16} />}
-          onClick={() => { router.push("/dashboard/transactions/new-blog")}}
+          onClick={() => { router.push("/dashboard/transactions/new-blog") }}
         >
           Create Blog
         </Button>
@@ -266,16 +266,13 @@ export default function TransactionsPage() {
           <Grid gutter="md">
             <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>
               <Select
-                label="Status"
+                label="Include inactive"
                 placeholder="Any"
                 data={statusOptions}
-                value={draftFilters.status}
+                value={status}
                 clearable
                 onChange={(value) => {
-                  setDraftFilters((prev) => ({
-                    ...prev,
-                    status: value as TransactionStatus | undefined
-                  }));
+                  setStatus(value)
                 }}
               />
             </Grid.Col>
@@ -310,6 +307,7 @@ export default function TransactionsPage() {
       <Paper radius="md" withBorder shadow="xs" p="lg">
         <TransactionsTable
           data={data?.data ?? []}
+          refetch={refetch}
           isLoading={isLoading && !isFetching}
         />
         <PaginationControls

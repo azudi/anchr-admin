@@ -1,10 +1,11 @@
 import React from 'react';
 import BlogInput from './blog-input';
-import { TextInput, Textarea, Checkbox, MultiSelect, Button } from '@mantine/core';
+import { TextInput, Textarea, Checkbox, MultiSelect, Button, FileInput } from '@mantine/core';
 import apiClient from '@/lib/apiClient';
 import { useMutation } from '@tanstack/react-query';
 import { notifications } from '@mantine/notifications';
 import { useRouter } from 'next/navigation';
+import { ArrowRightFromLine } from 'lucide-react';
 
 
 interface SS {
@@ -18,13 +19,15 @@ interface SS {
     tags: string[],
     isPublished: boolean,
     isActive: boolean,
-    isArchived: boolean
+    isArchived: boolean,
+    thumbnailUrl: string
 }
 
 
 const BlogCreation = ({ id, blog }: { id?: string, blog?: any }) => {
     const router = useRouter();
     const [editor, setEditor] = React.useState<any>(null);
+    const [file, setFile] = React.useState<any>(null);
     const [state, setState] = React.useState<SS>({
         loading: false,
         error: null,
@@ -36,7 +39,8 @@ const BlogCreation = ({ id, blog }: { id?: string, blog?: any }) => {
         tags: [],
         isPublished: true,
         isActive: true,
-        isArchived: false
+        isArchived: false,
+        thumbnailUrl: ""
 
     });
 
@@ -46,6 +50,63 @@ const BlogCreation = ({ id, blog }: { id?: string, blog?: any }) => {
             ...data,
         }));
     }
+
+
+    React.useEffect(() => {
+        if (!blog) return;
+        _setState({
+            title: blog?.title,
+            slug: "",
+            subtitle: blog?.subtitle,
+            excerpt: blog?.excerpt,
+            content: blog?.content,
+            tags: blog?.tags,
+            isPublished: blog?.isPublished,
+            isActive: blog?.isActive,
+            isArchived: blog?.isArchived,
+            thumbnailUrl: blog?.thumbnailUrl
+        })
+        console.log(blog)
+    }, [blog])
+
+    const { mutate: imageUpload, isPending: isPendingIUpload } = useMutation({
+        mutationFn: async (file: File) => {
+            const formData = new FormData();
+            formData.append("file", file);
+            formData.append("folder", 'blog');
+
+            const { data } = await apiClient.post(`/upload`, formData, {
+                headers: { "Content-Type": "multipart/form-data" },
+            });
+
+            return data;
+        },
+
+        onSuccess: (data) => {
+            const { loading, error, ...rest } = state;
+            let payload = {
+                ...rest,
+                slug: generateSlug(state.title),
+                content: editor?.getHTML(),
+                thumbnailUrl: data?.url
+            }
+            mutate(payload)
+        },
+
+        onError: (error: any) => {
+            const message =
+                error?.response?.data?.message ??
+                error?.message ??
+                "Unable to upload image.";
+
+            notifications.show({
+                title: "Upload failed",
+                message,
+                color: "red"
+            });
+        }
+    });
+
 
     const { mutate, isPending } = useMutation({
         mutationFn: async (payload: any) => {
@@ -81,27 +142,21 @@ const BlogCreation = ({ id, blog }: { id?: string, blog?: any }) => {
     });
 
     const canSend = React.useMemo(() => {
-        const { title, content, excerpt } = state
-        return title != "" || content != "" || excerpt != ""
+        const { title, content, excerpt, thumbnailUrl } = state
+        return title != "" || content != "" || excerpt != "" 
     }, [state])
 
     const generateSlug = (title: string) => {
         return title
             .toLowerCase()
             .trim()
-            .replace(/[^a-z0-9\s-]/g, '') // remove special chars
-            .replace(/\s+/g, '-')         // replace spaces with hyphens
-            .replace(/-+/g, '-')          // replace multiple hyphens with one
+            .replace(/[^a-z0-9\s-]/g, '')
+            .replace(/\s+/g, '-')
+            .replace(/-+/g, '-')
     }
 
     const createBlog = () => {
-        const { loading, error, ...rest } = state;
-        let payload = {
-            ...rest,
-            slug: generateSlug(state.title),
-            content: editor?.getHTML()
-        }
-        mutate(payload)
+        imageUpload(file) as any
     }
 
     return (
@@ -116,6 +171,21 @@ const BlogCreation = ({ id, blog }: { id?: string, blog?: any }) => {
                     }}
                     className="w-full"
                 />
+            </div>
+            <div className='w-full mb-3'>
+                <FileInput
+                    label="Blog Image"
+                    placeholder="Select Image"
+                    onChange={(file) => setFile(file)}
+                />
+                <div className='flex items-center'>
+                    {
+                        file && <div className='flex items-center gap-4'>
+                            <img src={URL.createObjectURL(file)} className='w-[200px] h-[100px] object-cover mt-3 rounded-md ' /> <ArrowRightFromLine />
+                        </div>
+                    }
+                    {state.thumbnailUrl && <div > <img src={state.thumbnailUrl} className='w-[200px] h-[100px] object-cover ml-3 rounded-md mt-3' /> </div>}
+                </div>
             </div>
 
             <div className='w-full mb-3'>
@@ -183,15 +253,15 @@ const BlogCreation = ({ id, blog }: { id?: string, blog?: any }) => {
             </div>
 
             <p className='text-sm font-[500]'>Blog Content</p>
-            <BlogInput onReady={setEditor} />
+            <BlogInput onReady={setEditor} content={state.content} />
 
             <div className='flex justify-end mt-4'>
                 <Button
                     disabled={!canSend}
                     onClick={() => createBlog()}
-                    loading={isPending}
+                    loading={isPending || isPendingIUpload}
                 >
-                    Create Blog
+                    {blog?._id ? "Edit Blog" : "Create Blog"}
                 </Button>
             </div>
         </div>

@@ -12,14 +12,14 @@ import { ImagePlus } from 'lucide-react';
 import React from 'react';
 
 
-const content =
-    '';
+// const content ='<h1>how are you</h1>';
 
-    type compProps = {
-        onReady: any
-    }
+type compProps = {
+    onReady: any,
+    content?: string
+}
 
-function BlogInput({onReady}: compProps) {
+function BlogInput({ onReady, content }: compProps) {
     const editor = useEditor({
         immediatelyRender: false,
         shouldRerenderOnTransaction: true,
@@ -34,12 +34,18 @@ function BlogInput({onReady}: compProps) {
                 allowBase64: true,
             }),
         ],
-        content,
+        content: "",
     });
 
     React.useEffect(() => {
         if (editor) onReady(editor);
     }, [editor]);
+
+    React.useEffect(() => {
+        if (editor && content) {
+            editor.commands.setContent(content);
+        }
+    }, [editor, content]);
 
     const uploadImage = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
