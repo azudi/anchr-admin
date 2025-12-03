@@ -20,7 +20,8 @@ interface SS {
     isPublished: boolean,
     isActive: boolean,
     isArchived: boolean,
-    thumbnailUrl: string
+    thumbnailUrl: string;
+    position: string[]
 }
 
 
@@ -40,7 +41,8 @@ const BlogCreation = ({ id, blog }: { id?: string, blog?: any }) => {
         isPublished: true,
         isActive: true,
         isArchived: false,
-        thumbnailUrl: ""
+        thumbnailUrl: "",
+        position: []
 
     });
 
@@ -64,7 +66,8 @@ const BlogCreation = ({ id, blog }: { id?: string, blog?: any }) => {
             isPublished: blog?.isPublished,
             isActive: blog?.isActive,
             isArchived: blog?.isArchived,
-            thumbnailUrl: blog?.thumbnailUrl
+            thumbnailUrl: blog?.thumbnailUrl,
+            position: blog?.positions
         })
         console.log(blog)
     }, [blog])
@@ -143,7 +146,7 @@ const BlogCreation = ({ id, blog }: { id?: string, blog?: any }) => {
 
     const canSend = React.useMemo(() => {
         const { title, content, excerpt, thumbnailUrl } = state
-        return title != "" || content != "" || excerpt != "" 
+        return title != "" || content != "" || excerpt != ""
     }, [state])
 
     const generateSlug = (title: string) => {
@@ -222,6 +225,28 @@ const BlogCreation = ({ id, blog }: { id?: string, blog?: any }) => {
                     searchable
                     placeholder="Pick Tags"
                     data={['Uk student', 'Partners']}
+                />
+            </div>
+
+            <div className='w-full mb-4'>
+                <MultiSelect
+                    value={state.positions}
+                    label="Position"
+                    onChange={(event) => {
+                        _setState({ positions: event });
+                    }}
+                    clearable
+                    searchable
+                    placeholder="Pick positions"
+                    data={[
+                        'Writer',
+                        'Editor',
+                        'Content Strategist',
+                        'SEO Specialist',
+                        'Marketing Manager',
+                        'Creative Director',
+                        'Founder & CEO'
+                    ]}
                 />
             </div>
 
